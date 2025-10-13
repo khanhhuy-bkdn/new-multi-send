@@ -1,10 +1,12 @@
 import type { HardhatUserConfig } from "hardhat/config";
 
 import hardhatToolboxMochaEthersPlugin from "@nomicfoundation/hardhat-toolbox-mocha-ethers";
-import "@nomicfoundation/hardhat-verify";
+import hardhatVerify from "@nomicfoundation/hardhat-verify";
+import dotenv from "dotenv";
+dotenv.config();
 
 const config: HardhatUserConfig = {
-  plugins: [hardhatToolboxMochaEthersPlugin],
+  plugins: [hardhatToolboxMochaEthersPlugin, hardhatVerify],
   solidity: {
     profiles: {
       default: {
@@ -57,11 +59,11 @@ const config: HardhatUserConfig = {
   },
   verify: {
     etherscan: {
-      apiKey: {
-        bsc: process.env.BSCSCAN_API_KEY!,
-        bscTestnet: process.env.BSCSCAN_API_KEY!,
-      } as any
-    }
+      apiKey: process.env.BSCSCAN_API_KEY! || "",
+    },
+    blockscout: {
+      enabled: false,
+    },
   }
 };
 

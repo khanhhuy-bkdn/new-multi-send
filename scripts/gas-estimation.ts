@@ -96,6 +96,7 @@ async function estimateGasCosts(): Promise<GasResult[]> {
     console.log("=".repeat(50));
     
     const TOTAL_USERS = 125312;
+    // const TOTAL_USERS = 23000;
     const BATCH_SIZE = 500;
     const TOTAL_BATCHES = Math.ceil(TOTAL_USERS / BATCH_SIZE);
     
@@ -116,7 +117,7 @@ async function estimateGasCosts(): Promise<GasResult[]> {
     
     // Calculate costs at different gas prices including 0.1 gwei
     const gasPrices = [0.1, 3, 5, 10, 20]; // in gwei
-    const bnbPriceUSD = 300; // Assume $300 per BNB
+    const bnbPriceUSD = 1300; // Assume $1300 per BNB
     
     console.log("\n💸 Cost Estimates:");
     gasPrices.forEach(gasPriceGwei => {
