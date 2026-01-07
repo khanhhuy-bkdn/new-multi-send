@@ -21,12 +21,12 @@ contract MultiSend is Ownable, ReentrancyGuard {
     error InsufficientTokenBalance();
     error InsufficientAllowance();
     error TransferFailed();
-    error InsufficientBNBSent();
-    error BNBTransferFailed();
+    error InsufficientNativeSent();
+    error NativeTransferFailed();
     error RefundFailed();
     error InvalidMaxRecipients();
-    error NoBNBToWithdraw();
-    error BNBWithdrawalFailed();
+    error NoNativeToWithdraw();
+    error NativeWithdrawalFailed();
     error NoTokensToWithdraw();
     error TokenWithdrawalFailed();
     
@@ -64,7 +64,7 @@ contract MultiSend is Ownable, ReentrancyGuard {
         batchCounter = 0;
     }
     
-    // Receive function to allow contract to receive BNB
+    // Receive function to allow contract to receive Native
     receive() external payable {}
     
     /**
@@ -119,10 +119,10 @@ contract MultiSend is Ownable, ReentrancyGuard {
     }
     
     /**
-     * @dev Send BNB to multiple addresses in one transaction
+     * @dev Send Native to multiple addresses in one transaction
      * @param recipients Array of recipients with wallet and amount
      */
-    function multiSendBNB(
+    function multiSendNative(
         Recipient[] calldata recipients
     ) external payable nonReentrant {
         if (recipients.length == 0) revert NoRecipientsProvided();
@@ -138,24 +138,24 @@ contract MultiSend is Ownable, ReentrancyGuard {
             totalAmount += recipients[i].amount;
         }
         
-        if (msg.value < totalAmount) revert InsufficientBNBSent();
+        if (msg.value < totalAmount) revert InsufficientNativeSent();
         
         // Execute transfer for each recipient
         for (uint256 i = 0; i < recipients.length; i++) {
             (bool success, ) = payable(recipients[i].wallet).call{
                 value: recipients[i].amount
             }("");
-            if (!success) revert BNBTransferFailed();
+            if (!success) revert NativeTransferFailed();
             
             emit SingleTransfer(
-                address(0), // address(0) represents BNB
+                address(0), // address(0) represents Native
                 recipients[i].wallet,
                 recipients[i].amount,
                 currentBatchId
             );
         }
         
-        // Refund excess BNB
+        // Refund excess Native
         if (msg.value > totalAmount) {
             (bool refundSuccess, ) = payable(msg.sender).call{
                 value: msg.value - totalAmount
@@ -219,11 +219,11 @@ contract MultiSend is Ownable, ReentrancyGuard {
     }
     
     /**
-     * @dev Send same amount of BNB to multiple addresses
+     * @dev Send same amount of Native to multiple addresses
      * @param recipients Array of recipient addresses
-     * @param amount BNB amount for each recipient
+     * @param amount Native amount for each recipient
      */
-    function multiSendBNBSameAmount(
+    function multiSendNativeSameAmount(
         address[] calldata recipients,
         uint256 amount
     ) external payable nonReentrant {
@@ -234,14 +234,14 @@ contract MultiSend is Ownable, ReentrancyGuard {
         uint256 totalAmount = amount * recipients.length;
         uint256 currentBatchId = ++batchCounter;
         
-        if (msg.value < totalAmount) revert InsufficientBNBSent();
+        if (msg.value < totalAmount) revert InsufficientNativeSent();
         
         // Execute transfer for each recipient
         for (uint256 i = 0; i < recipients.length; i++) {
             if (recipients[i] == address(0)) revert InvalidRecipientAddress();
             
             (bool success, ) = payable(recipients[i]).call{value: amount}("");
-            if (!success) revert BNBTransferFailed();
+            if (!success) revert NativeTransferFailed();
             
             emit SingleTransfer(
                 address(0),
@@ -251,7 +251,7 @@ contract MultiSend is Ownable, ReentrancyGuard {
             );
         }
         
-        // Refund excess BNB
+        // Refund excess Native
         if (msg.value > totalAmount) {
             (bool refundSuccess, ) = payable(msg.sender).call{
                 value: msg.value - totalAmount
@@ -276,15 +276,15 @@ contract MultiSend is Ownable, ReentrancyGuard {
     
     /**
      * @dev Emergency withdraw function (owner only)
-     * @param token Token address to withdraw (address(0) for BNB)
+     * @param token Token address to withdraw (address(0) for Native)
      */
     function emergencyWithdraw(address token) external onlyOwner {
         if (token == address(0)) {
-            // Withdraw BNB
+            // Withdraw Native
             uint256 balance = address(this).balance;
-            if (balance == 0) revert NoBNBToWithdraw();
+            if (balance == 0) revert NoNativeToWithdraw();
             (bool success, ) = payable(owner()).call{value: balance}("");
-            if (!success) revert BNBWithdrawalFailed();
+            if (!success) revert NativeWithdrawalFailed();
         } else {
             // Withdraw ERC20 token
             IERC20 tokenContract = IERC20(token);

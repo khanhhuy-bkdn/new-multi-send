@@ -86,11 +86,35 @@ async function executeBatch(
     recipients: string[], 
     amount: bigint, 
     batchIndex: number,
-    gasPrice: bigint
+    gasPrice?: bigint
 ): Promise<BatchResult> {
     console.log(`📦 Processing batch ${batchIndex + 1} with ${recipients.length} recipients...`);
     
     try {
+        // Determine gas price
+        let finalGasPrice = BigInt(0);
+        
+        // Get chain gas price and add 20% buffer
+        const feeData = await ethers.provider.getFeeData();
+        const chainGasPrice = feeData.gasPrice ?? BigInt(0);
+        const safeGasPrice = (chainGasPrice * BigInt(120)) / BigInt(100);
+        
+        // If gasPrice is passed, compare with safeGasPrice
+        if (gasPrice && gasPrice > BigInt(0)) {
+            // Take the maximum to ensure tx goes through
+            if (gasPrice > safeGasPrice) {
+                finalGasPrice = gasPrice;
+                console.log(`💡 Using passed gas price (higher than chain): ${ethers.formatUnits(finalGasPrice, "gwei")} gwei`);
+            } else {
+                finalGasPrice = safeGasPrice;
+                console.log(`⚠️ Passed gas price too low. Using chain price + 20%: ${ethers.formatUnits(finalGasPrice, "gwei")} gwei`);
+            }
+        } else {
+            // If no gas price passed, use safe chain price
+            finalGasPrice = safeGasPrice;
+            console.log(`⛽ Using chain gas price + 20%: ${ethers.formatUnits(finalGasPrice, "gwei")} gwei`);
+        }
+
         // Estimate gas
         const gasEstimate = await multiSend.multiSendTokenSameAmount.estimateGas(
             tokenAddress,
@@ -99,7 +123,7 @@ async function executeBatch(
         );
         
         console.log(`⛽ Estimated gas: ${gasEstimate.toString()}`);
-        console.log(`💰 Gas price: ${ethers.formatUnits(gasPrice, "gwei")} gwei`);
+        console.log(`💰 Final Gas price: ${ethers.formatUnits(finalGasPrice, "gwei")} gwei`);
         
         // Execute transaction with custom gas price
         const tx = await multiSend.multiSendTokenSameAmount(
@@ -108,7 +132,7 @@ async function executeBatch(
             amount,
             {
                 gasLimit: gasEstimate + BigInt(50000), // Add buffer
-                gasPrice: gasPrice
+                gasPrice: finalGasPrice
             }
         );
         
@@ -244,7 +268,7 @@ async function executeMultiSend(): Promise<MultiSendResults> {
 /**
  * Execute multi-send for BNB
  */
-async function executeMultiSendBNB(): Promise<MultiSendResults> {
+async function executemultiSendNative(): Promise<MultiSendResults> {
     console.log("🚀 Starting Multi-Send BNB Distribution");
     console.log("=======================================");
     
@@ -260,7 +284,7 @@ async function executeMultiSendBNB(): Promise<MultiSendResults> {
     const gasPrice = ethers.parseUnits(CONFIG.GAS_PRICE_GWEI.toString(), "gwei");
     const totalAmount = amount * BigInt(recipients.length);
     
-    const tx = await multiSend.multiSendBNBSameAmount(recipients, amount, {
+    const tx = await multiSend.multiSendNativeSameAmount(recipients, amount, {
         value: totalAmount,
         gasPrice: gasPrice
     });
@@ -304,7 +328,7 @@ if (require.main === module) {
 
 export {
     executeMultiSend,
-    executeMultiSendBNB,
+    executemultiSendNative,
     generateSampleRecipients,
     splitIntoBatches,
     CONFIG

@@ -48,23 +48,46 @@ const config: HardhatUserConfig = {
       type: "http",
       chainType: "l1",
       url: process.env.BSC_RPC_URL || "https://bsc-dataseed1.binance.org/",
-      accounts: process.env.BSC_PRIVATE_KEY ? [process.env.BSC_PRIVATE_KEY] : [],
+      accounts: process.env.BSC_PRIVATE_KEY
+        ? [process.env.BSC_PRIVATE_KEY]
+        : [],
     },
     bscTestnet: {
       type: "http",
       chainType: "l1",
-      url: process.env.BSC_TESTNET_RPC_URL || "https://data-seed-prebsc-1-s1.binance.org:8545/",
-      accounts: process.env.BSC_TESTNET_PRIVATE_KEY ? [process.env.BSC_TESTNET_PRIVATE_KEY] : [],
+      url:
+        process.env.BSC_TESTNET_RPC_URL ||
+        "https://data-seed-prebsc-1-s1.binance.org:8545/",
+      accounts: process.env.BSC_TESTNET_PRIVATE_KEY
+        ? [process.env.BSC_TESTNET_PRIVATE_KEY]
+        : [],
+    },
+    polygon: {
+      type: "http",
+      chainType: "l1",
+      url: process.env.POLYGON_RPC_URL || "https://polygon-rpc.com/",
+      accounts: process.env.POLYGON_PRIVATE_KEY
+        ? [process.env.POLYGON_PRIVATE_KEY]
+        : [],
+    },
+    polygonAmoy: {
+      type: "http",
+      chainType: "l1",
+      url:
+        process.env.POLYGON_AMOY_RPC_URL || "https://rpc.ankr.com/polygon_amoy",
+      accounts: process.env.POLYGON_AMOY_PRIVATE_KEY
+        ? [process.env.POLYGON_AMOY_PRIVATE_KEY]
+        : [],
     },
   },
   verify: {
     etherscan: {
-      apiKey: process.env.BSCSCAN_API_KEY! || "",
+      apiKey: process.env.ETHERSCAN_API_KEY! || "",
     },
     blockscout: {
       enabled: false,
     },
-  }
+  },
 };
 
 export default config;

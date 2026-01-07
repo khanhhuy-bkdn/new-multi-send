@@ -67,7 +67,7 @@ async function estimateGasCosts(): Promise<GasResult[]> {
             );
             
             // Estimate gas for BNB multi-send
-            const bnbGasEstimate = await multiSend.multiSendBNBSameAmount.estimateGas(
+            const bnbGasEstimate = await multiSend.multiSendNativeSameAmount.estimateGas(
                 recipients,
                 ethers.parseEther("0.001"),
                 { value: ethers.parseEther("0.001") * BigInt(batchSize) }

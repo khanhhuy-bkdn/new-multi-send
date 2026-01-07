@@ -130,7 +130,7 @@ const recipients = [
 ];
 
 const totalBNB = ethers.parseEther("0.3");
-await multiSend.multiSendBNB(recipients, { value: totalBNB });
+await multiSend.multiSendNative(recipients, { value: totalBNB });
 ```
 
 ### 4. Send same amount BNB to multiple users
@@ -140,7 +140,7 @@ const recipients = ["0x...", "0x...", "0x..."];
 const amount = ethers.parseEther("0.1");
 const totalBNB = amount * BigInt(recipients.length);
 
-await multiSend.multiSendBNBSameAmount(recipients, amount, { value: totalBNB });
+await multiSend.multiSendNativeSameAmount(recipients, amount, { value: totalBNB });
 ```
 
 ## 🔧 Available Scripts
@@ -191,8 +191,8 @@ For 125,312 users (251 batches × 500 users):
 |----------|-------------|--------------|
 | `multiSendToken` | Send tokens with different amounts | ~20k + 21k per recipient |
 | `multiSendTokenSameAmount` | Send same amount (gas efficient) | ~15k + 18k per recipient |
-| `multiSendBNB` | Send BNB with different amounts | ~18k + 19k per recipient |
-| `multiSendBNBSameAmount` | Send same amount BNB | ~13k + 16k per recipient |
+| `multiSendNative` | Send BNB with different amounts | ~18k + 19k per recipient |
+| `multiSendNativeSameAmount` | Send same amount BNB | ~13k + 16k per recipient |
 
 ### Admin Functions (Owner only)
 

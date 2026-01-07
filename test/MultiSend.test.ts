@@ -183,8 +183,8 @@ describe("MultiSend Contract", function () {
         });
     });
 
-    describe("BNB Multi-Send", function () {
-        it("Should send BNB to multiple recipients with different amounts", async function () {
+    describe("Native Multi-Send", function () {
+        it("Should send Native to multiple recipients with different amounts", async function () {
             const recipients = [
                 { wallet: addr1.address, amount: ethers.parseEther("1") },
                 { wallet: addr2.address, amount: ethers.parseEther("2") },
@@ -197,7 +197,7 @@ describe("MultiSend Contract", function () {
             const initialBalance3 = await ethers.provider.getBalance(addr3.address);
 
             await expect(
-                multiSend.multiSendBNB(recipients, { value: totalAmount })
+                multiSend.multiSendNative(recipients, { value: totalAmount })
             ).to.emit(multiSend, "BatchSent")
                 .withArgs(ethers.ZeroAddress, totalAmount, 3, 1);
 
@@ -210,7 +210,7 @@ describe("MultiSend Contract", function () {
                 .to.equal(initialBalance3 + ethers.parseEther("3"));
         });
 
-        it("Should send same BNB amount to multiple recipients", async function () {
+        it("Should send same Native amount to multiple recipients", async function () {
             const recipients = [addr1.address, addr2.address, addr3.address];
             const amount = ethers.parseEther("1");
             const totalAmount = amount * BigInt(3);
@@ -220,7 +220,7 @@ describe("MultiSend Contract", function () {
             );
 
             await expect(
-                multiSend.multiSendBNBSameAmount(recipients, amount, { value: totalAmount })
+                multiSend.multiSendNativeSameAmount(recipients, amount, { value: totalAmount })
             ).to.emit(multiSend, "BatchSent")
                 .withArgs(ethers.ZeroAddress, totalAmount, 3, 1);
 
@@ -231,14 +231,14 @@ describe("MultiSend Contract", function () {
             }
         });
 
-        it("Should refund excess BNB", async function () {
+        it("Should refund excess Native", async function () {
             const recipients = [addr1.address];
             const amount = ethers.parseEther("1");
             const sentAmount = ethers.parseEther("2"); // Send more than needed
 
             const initialOwnerBalance = await ethers.provider.getBalance(owner.address);
 
-            const tx = await multiSend.multiSendBNBSameAmount(recipients, amount, { value: sentAmount });
+            const tx = await multiSend.multiSendNativeSameAmount(recipients, amount, { value: sentAmount });
             const receipt = await tx.wait();
             const gasUsed = receipt!.gasUsed * receipt!.gasPrice;
 
@@ -249,41 +249,41 @@ describe("MultiSend Contract", function () {
             expect(finalOwnerBalance).to.be.closeTo(expectedBalance, ethers.parseEther("0.001"));
         });
 
-        it("Should revert with insufficient BNB", async function () {
+        it("Should revert with insufficient Native", async function () {
             const recipients = [addr1.address, addr2.address];
             const amount = ethers.parseEther("1");
             const totalNeeded = amount * BigInt(2);
             const sentAmount = ethers.parseEther("1"); // Less than needed
 
             await expect(
-                multiSend.multiSendBNBSameAmount(recipients, amount, { value: sentAmount })
-            ).to.be.revertedWithCustomError(multiSend, "InsufficientBNBSent");
+                multiSend.multiSendNativeSameAmount(recipients, amount, { value: sentAmount })
+            ).to.be.revertedWithCustomError(multiSend, "InsufficientNativeSent");
         });
 
-        it("Should revert with no recipients provided for BNB", async function () {
+        it("Should revert with no recipients provided for Native", async function () {
             const recipients: string[] = [];
             const amount = ethers.parseEther("1");
 
             await expect(
-                multiSend.multiSendBNBSameAmount(recipients, amount, { value: amount })
+                multiSend.multiSendNativeSameAmount(recipients, amount, { value: amount })
             ).to.be.revertedWithCustomError(multiSend, "NoRecipientsProvided");
         });
 
-        it("Should revert with invalid amount for BNB", async function () {
+        it("Should revert with invalid amount for Native", async function () {
             const recipients = [addr1.address];
             const amount = 0;
 
             await expect(
-                multiSend.multiSendBNBSameAmount(recipients, amount, { value: ethers.parseEther("1") })
+                multiSend.multiSendNativeSameAmount(recipients, amount, { value: ethers.parseEther("1") })
             ).to.be.revertedWithCustomError(multiSend, "InvalidAmount");
         });
 
-        it("Should revert with invalid recipient address for BNB", async function () {
+        it("Should revert with invalid recipient address for Native", async function () {
             const recipients = [ethers.ZeroAddress];
             const amount = ethers.parseEther("1");
 
             await expect(
-                multiSend.multiSendBNBSameAmount(recipients, amount, { value: amount })
+                multiSend.multiSendNativeSameAmount(recipients, amount, { value: amount })
             ).to.be.revertedWithCustomError(multiSend, "InvalidRecipientAddress");
         });
     });
@@ -314,8 +314,8 @@ describe("MultiSend Contract", function () {
     });
 
     describe("Emergency Withdrawal", function () {
-        it("Should allow owner to withdraw BNB", async function () {
-            // Send some BNB to contract
+        it("Should allow owner to withdraw Native", async function () {
+            // Send some Native to contract
             await owner.sendTransaction({
                 to: await multiSend.getAddress(),
                 value: ethers.parseEther("5")
@@ -357,10 +357,10 @@ describe("MultiSend Contract", function () {
             ).to.be.revertedWithCustomError(multiSend, "OwnableUnauthorizedAccount");
         });
 
-        it("Should revert if no BNB to withdraw", async function () {
+        it("Should revert if no Native to withdraw", async function () {
             await expect(
                 multiSend.emergencyWithdraw(ethers.ZeroAddress)
-            ).to.be.revertedWithCustomError(multiSend, "NoBNBToWithdraw");
+            ).to.be.revertedWithCustomError(multiSend, "NoNativeToWithdraw");
         });
 
         it("Should revert if no tokens to withdraw", async function () {
